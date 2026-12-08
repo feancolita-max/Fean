@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bandaging & First Aid Quiz</title>
+<style>
+:root{--navy:#12304a;--blue:#176b87;--teal:#dff3f3;--bg:#f4f7fa;--ink:#17232d;--muted:#5b6b78;--line:#d8e1e8;--good:#176b45;--bad:#a52b2b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+header{background:linear-gradient(120deg,var(--navy),var(--blue));color:white;padding:28px 18px}
+header .wrap,main{max-width:850px;margin:auto}h1{margin:0 0 8px;font-size:clamp(1.7rem,4vw,2.4rem)}header p{margin:0;max-width:680px;color:#e7f5f8}
+main{padding:22px 14px 48px}.card{background:white;border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:16px;box-shadow:0 3px 12px #17344b0b}
+.notice{border-left:4px solid var(--blue);background:#eef8fb;padding:12px 14px;border-radius:8px;color:#244657}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}label{display:block;font-weight:650;margin-bottom:5px}input[type=text],input[type=email]{width:100%;padding:11px 12px;border:1px solid #b8c7d1;border-radius:9px;font:inherit}
+.progressline{height:8px;background:#e3eaf0;border-radius:8px;overflow:hidden;margin:12px 0}.progress{height:100%;width:0;background:#17839b;transition:width .2s}
+.qhead{display:flex;justify-content:space-between;gap:10px;align-items:baseline}.qhead h2{font-size:1.12rem;margin:0 0 12px}.qnum{color:var(--muted);font-size:.9rem;white-space:nowrap}
+.option{display:flex;align-items:flex-start;gap:10px;border:1px solid var(--line);padding:11px 12px;border-radius:10px;margin:8px 0;cursor:pointer}.option:hover{background:#f7fbfc}.option input{margin-top:5px;accent-color:var(--blue)}.option:has(input:checked){border-color:var(--blue);background:#eff9fa}
+button{border:0;border-radius:10px;padding:12px 17px;font:inherit;font-weight:700;cursor:pointer;background:var(--blue);color:white}button.secondary{background:#e6edf2;color:var(--navy)}button:disabled{opacity:.5;cursor:not-allowed}.actions{display:flex;justify-content:space-between;gap:10px;margin-top:18px}.hidden{display:none!important}
+.result{font-size:1.15rem;font-weight:700}.score{font-size:2.5rem;color:var(--blue);font-weight:800}.review-item{border-top:1px solid var(--line);padding:14px 0}.correct{color:var(--good);font-weight:700}.incorrect{color:var(--bad);font-weight:700}.small{color:var(--muted);font-size:.9rem}footer{text-align:center;color:var(--muted);padding:0 16px 26px;font-size:.88rem}
+</style>
+</head>
+<body>
+<header><div class="wrap"><h1>Bandaging & First Aid Quiz</h1><p>15 multiple-choice questions on dressings, bandages, bleeding control, and safe first-aid practice.</p></div></header>
+<main>
+<section class="card" id="intro">
+<h2>Student information</h2>
+<p class="notice">This quiz is for learning and review. In a serious emergency, call your local emergency number and follow current first-aid training and dispatcher instructions.</p>
+<div class="fields">
+<div><label for="studentName">Full name *</label><input id="studentName" type="text" autocomplete="name" required placeholder="Enter your name"></div>
+<div><label for="studentEmail">Email (optional)</label><input id="studentEmail" type="email" autocomplete="email" placeholder="you@example.com"></div>
+<div><label for="studentId">Class / Student ID (optional)</label><input id="studentId" type="text" placeholder="Enter class or ID"></div>
+</div>
+<p class="small">Your score and submitted answers can be recorded by the quiz owner if the site is connected to their Google Sheet.</p>
+<button id="startBtn">Start quiz</button>
+</section>
+<section class="card hidden" id="quiz">
+<div class="qhead"><h2 id="questionText"></h2><span class="qnum" id="qCount"></span></div>
+<div class="progressline"><div class="progress" id="progress"></div></div>
+<div id="options"></div>
+<div class="actions"><button class="secondary" id="prevBtn">Previous</button><button id="nextBtn">Next</button></div>
+</section>
+<section class="card hidden" id="resultPanel">
+<h2>Quiz results</h2><div class="score" id="scoreText"></div><p class="result" id="resultMessage"></p><p id="saveStatus" class="small"></p>
+<div id="review"></div>
+<div class="actions"><button class="secondary" id="retryBtn">Try again</button><button id="printBtn">Print results</button></div>
+</section>
+</main>
+<footer>Educational quiz only. It does not replace certified first-aid training or professional medical care.</footer>
+<script>
+const SCRIPT_URL = ""; // Paste your deployed Google Apps Script web-app URL here to record submissions.
+const questions = [
+{q:"What is the main purpose of a wound dressing?",a:["To keep the wound covered and help absorb blood or other fluid","To make the wound completely airtight in every situation","To replace medical assessment","To loosen the wound edges"],c:0,e:"A clean dressing protects the wound and absorbs drainage. Choose the dressing and care appropriate to the injury."},
+{q:"Before dressing a wound, what should you do first if it is safe to help?",a:["Put on disposable gloves or use another suitable barrier","Touch the wound to check its temperature","Apply powder to the wound","Tie a bandage tightly around the limb"],c:0,e:"Use gloves or a suitable barrier to reduce contact with blood and body fluids."},
+{q:"For most external bleeding, what is the first action?",a:["Apply firm, direct pressure with a dressing or clean cloth","Remove any object embedded in the wound","Wash continuously for 20 minutes before pressure","Apply a tight knot directly over the wound"],c:0,e:"Firm direct pressure is a key first-aid step for most external bleeding. Severe bleeding needs urgent emergency help."},
+{q:"If blood soaks through the first dressing while you are applying pressure, what is generally recommended?",a:["Keep pressure on and add another dressing on top","Remove all dressings repeatedly to inspect the wound","Stop pressure and let the wound air-dry","Pour household disinfectant into the wound"],c:0,e:"Maintain direct pressure and add material on top if needed; avoid repeatedly lifting the dressing to check."},
+{q:"What is a roller bandage commonly used for?",a:["Securing a dressing or supporting a soft-tissue injury","Closing a deep wound by itself","Sterilizing a wound","Removing embedded objects"],c:0,e:"Roller bandages can hold dressings in place and provide support when applied appropriately."},
+{q:"What is a triangular bandage often used for?",a:["Making a sling or securing a dressing","Cleaning a wound with chemicals","Measuring body temperature","Closing a wound with stitches"],c:0,e:"A triangular bandage is versatile and can be folded or used as a sling."},
+{q:"How should a bandage feel after it is applied to an arm or leg?",a:["Secure but not so tight that circulation is impaired","As tight as possible","Loose enough to fall off","Tight enough to cause tingling"],c:0,e:"A bandage should be secure without impairing circulation. Check fingers or toes for color, warmth, feeling, and movement."},
+{q:"Which sign may indicate a bandage is too tight?",a:["Increasing numbness, tingling, coldness, or color change beyond the bandage","The bandage stays in place","The dressing covers the wound","The injured person can speak clearly"],c:0,e:"New numbness, tingling, coldness, swelling, or color change can signal impaired circulation; loosen the wrap and seek help as appropriate."},
+{q:"When wrapping a limb, what should you do after applying the bandage?",a:["Check circulation, sensation, and comfort beyond the wrap","Assume it is safe if it looks neat","Cover the fingertips or toes every time","Ask the person to ignore any tingling"],c:0,e:"Recheck circulation and sensation after wrapping and periodically afterward."},
+{q:"What should you do if an object is embedded in a wound?",a:["Do not remove it; apply pressure around it and get urgent medical help","Pull it out quickly","Push it farther in to stabilize it","Wrap the bandage directly over it with heavy pressure"],c:0,e:"Do not remove an embedded object. Apply pressure around it without pressing on the object and seek urgent care."},
+{q:"What is the safest general approach for a minor cut once bleeding is controlled?",a:["Rinse with clean running water, cover with a clean dressing, and monitor it","Apply soil to help the blood clot","Leave it uncovered regardless of circumstances","Use bleach directly on the wound"],c:0,e:"For minor cuts, clean with clean running water, cover with a suitable dressing, and watch for signs of infection."},
+{q:"Which action helps reduce infection risk when changing a dressing?",a:["Clean your hands before and after and avoid touching the wound-contact surface","Reuse a dirty dressing","Place the dressing on an unclean surface","Blow on the wound"],c:0,e:"Hand hygiene and keeping the wound-contact surface clean reduce contamination."},
+{q:"If a dressing is stuck to a minor wound, what should you generally do?",a:["Moisten it with clean water or saline and ease it off gently","Rip it away quickly","Scrape the wound with a sharp object","Pull until the skin bleeds"],c:0,e:"Moistening can help release a stuck dressing. Seek medical help if removal is difficult or the wound is serious."},
+{q:"What should you do for severe bleeding that does not stop with firm direct pressure?",a:["Call emergency services and follow dispatcher instructions; use a tourniquet for life-threatening limb bleeding if trained or instructed","Wait an hour before seeking help","Remove the dressing every few seconds","Give the person food and drink"],c:0,e:"Severe uncontrolled bleeding is an emergency. Call for help; a tourniquet may be appropriate for life-threatening limb bleeding when available and used according to training or dispatcher instructions."},
+{q:"When should a wound or injury receive professional medical assessment?",a:["For deep or gaping wounds, uncontrolled bleeding, embedded objects, serious bites, or signs of infection","Only if a bandage becomes dirty","Never if a bandage is applied","Only after several weeks"],c:0,e:"Deep wounds, uncontrolled bleeding, embedded objects, bites, and infection signs need medical assessment; urgent injuries need emergency care."}
+];
+let current=0, answers=Array(questions.length).fill(null), submitted=false;
+const $=id=>document.getElementById(id);
+function renderQuestion(){
+ const q=questions[current]; $("questionText").textContent=q.q; $("qCount").textContent=`Question ${current+1} of ${questions.length}`;
+ $("progress").style.width=`${((current+1)/questions.length)*100}%`;
+ $("options").innerHTML="";
+ q.a.forEach((label,i)=>{const el=document.createElement("label");el.className="option";const radio=document.createElement("input");radio.type="radio";radio.name="answer";radio.value=i;radio.checked=answers[current]===i;radio.addEventListener("change",()=>{answers[current]=i;});const span=document.createElement("span");span.textContent=label;el.append(radio,span);$("options").append(el);});
+ $("prevBtn").disabled=current===0;$("nextBtn").textContent=current===questions.length-1?"Submit quiz":"Next";
+}
+$("startBtn").addEventListener("click",()=>{if(!$("studentName").value.trim()){alert("Please enter your name to start.");$("studentName").focus();return;}$("intro").classList.add("hidden");$("quiz").classList.remove("hidden");renderQuestion();window.scrollTo({top:0,behavior:"smooth"});});
+$("prevBtn").addEventListener("click",()=>{if(current>0){current--;renderQuestion();}});
+$("nextBtn").addEventListener("click",()=>{if(answers[current]===null){if(!confirm("You have not selected an answer for this question. Continue anyway?"))return;}if(current<questions.length-1){current++;renderQuestion();}else finishQuiz();});
+async function finishQuiz(){
+ submitted=true;$("quiz").classList.add("hidden");$("resultPanel").classList.remove("hidden");
+ const score=answers.reduce((n,a,i)=>n+(a===questions[i].c?1:0),0);
+ $("scoreText").textContent=`${score} / ${questions.length} (${Math.round(score/questions.length*100)}%)`;
+ $("resultMessage").textContent=score>=13?"Excellent work!":score>=10?"Good effort—review the explanations below.":"Keep practicing and review the explanations below.";
+ const review=$("review");review.innerHTML="<h3>Answer review</h3>";
+ questions.forEach((q,i)=>{const div=document.createElement("div");div.className="review-item";const h=document.createElement("strong");h.textContent=`${i+1}. ${q.q}`;const p=document.createElement("p");p.className=answers[i]===q.c?"correct":"incorrect";p.textContent=`Your answer: ${answers[i]===null?"Not answered":q.a[answers[i]]}`;const correct=document.createElement("p");correct.textContent=`Correct answer: ${q.a[q.c]}`;const exp=document.createElement("p");exp.className="small";exp.textContent=q.e;div.append(h,p,correct,exp);review.append(div);});
+ $("saveStatus").textContent="";if(SCRIPT_URL){
+  try{await fetch(SCRIPT_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({name:$("studentName").value.trim(),email:$("studentEmail").value.trim(),studentId:$("studentId").value.trim(),quiz:"Bandaging & First Aid Quiz",score,total:questions.length,answers:answers.map((a,i)=>({question:questions[i].q,selected:a===null?"Not answered":questions[i].a[a],correctAnswer:questions[i].a[questions[i].c],isCorrect:a===questions[i].c})),submittedAt:new Date().toISOString()})});$("saveStatus").textContent="Submission sent to the configured Google Apps Script. Check the owner's Google Sheet to confirm it arrived.";
+  }catch(e){$("saveStatus").textContent="The score is shown here, but the submission could not be sent. Check the website connection settings.";}
+ }else{$("saveStatus").textContent="Results are shown on this device only. To record submissions, connect a Google Sheet using the README instructions.";}
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+$("retryBtn").addEventListener("click",()=>{current=0;answers=Array(questions.length).fill(null);submitted=false;$("resultPanel").classList.add("hidden");$("intro").classList.remove("hidden");$("studentName").value="";$("studentEmail").value="";$("studentId").value="";window.scrollTo({top:0,behavior:"smooth"});});
+$("printBtn").addEventListener("click",()=>window.print());
+</script>
+</body>
+</html>
